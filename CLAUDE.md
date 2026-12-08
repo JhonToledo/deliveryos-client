@@ -1,7 +1,7 @@
 # DeliveryOS Client (app Android del cliente)
 
 ## Que es
-Shell de Capacitor que carga el marketplace en vivo: `server.url` = `https://deliveryosapp.com/stores` (`capacitor.config.json`). Paquete `com.deliveryosapp.client`, repo `github.com/JhonToledo/deliveryos-client`. Version actual: `versionCode 3` / `1.2` (nombre visible **DeliveryOS**, con el logo propio; ver "Icono, nombre y pantalla de carga").
+Shell de Capacitor que carga el marketplace en vivo: `server.url` = `https://deliveryosapp.com/stores` (`capacitor.config.json`). Paquete `com.deliveryosapp.client`, repo `github.com/JhonToledo/deliveryos-client`. Version actual: `versionCode 4` / `1.3` (2026-12-07) (nombre visible **DeliveryOS**, con el logo propio; ver "Icono, nombre y pantalla de carga").
 **Toda la UI vive en el backend** (repo `deliveryos`, `templates/client/stores.html`, `track.html`, `account.html`). Cambios de HTML/CSS/JS/backend NO requieren recompilar. Lee primero el `CLAUDE.md` del repo `deliveryos` (reglas generales, dark mode, paleta, sin guion largo).
 
 ## ESTADO: la tienda ya esta abierta (2026-11-23), la app funciona
@@ -21,6 +21,7 @@ Hasta el 2026-11-22 esta app estuvo bloqueada a proposito: con `COMING_SOON=1` e
 - **Trampas**: tras recargar la pagina `App.getLaunchUrl()` sigue devolviendo el enlace viejo, y con la app cerrada el enlace llega por `getLaunchUrl` Y por `appUrlOpen`: la web debe usarlo una sola vez.
 - **Parte web HECHA y probada** (repo `deliveryos`, commit `727fdda` sobre el ingreso asegurado `11cbb47`; **sin subir ni desplegar**): ver la seccion «App Android del cliente: ubicacion y Google dentro de la app» de su CLAUDE.md. La app abre `/auth/<proveedor>?app=<huella de una clave secreta>`, el navegador no recibe la sesion y vuelve con un codigo de un solo uso que solo sirve con esa clave. **El regreso va como `intent://oauth?...;package=com.deliveryosapp.client;end`** para que Android se lo entregue solo a nuestra app (no cambiar por el enlace propio simple: otra app podria registrar el mismo). La app 1.1 (codigo 2) no tiene estas librerias: la web le pide actualizar. En iPhone queda apagado hasta tener Universal Links.
 - **Probado en BlueStacks (2026-11-25) con la web nueva y un Google de prueba**: vuelve sola en menos de 1 segundo con la sesion iniciada; «Cancelar» vuelve con aviso y sin sesion; con la app cerrada entra de cero con un solo canje; un regreso dirigido a otro paquete no abre nuestra app. Facebook y las cuentas reales no se probaron.
+- **Reemplazado el 2026-12-07 por el codigo 4 (1.3)**, que trae lo mismo más la página «Sin conexión»: firmar ese (`firmar.ps1`) y no el 3.
 - **Paquete codigo 3 (1.2)**: compilado sin firmar (`bundleRelease`, revisado por dentro) y APK de depuracion en `deliveryos/apk/DeliveryOS-Client-1.2-codigo3-debug.apk`. Falta que el dueño ejecute `firmar.ps1`. **No sirve para Google ni para la ubicacion hasta que se despliegue la web.**
 - **Probar el codigo web sin desplegar**: APK temporal con `server.url` a `http://127.0.0.1:<puerto>/stores`, `cleartext` y `usesCleartextTraffic`, mas `adb reverse`; despues `git status` debe quedar limpio y se reinstala el APK que apunta a produccion.
 
@@ -57,6 +58,11 @@ En un equipo nuevo falta `android/local.properties`: `sdk.dir=C:/Users/<usuario>
 - Primer paquete firmado (2026-11-24): `DeliveryOS-Cliente-1.1-codigo2.aab`. Revisado por dentro: paquete, version, API 36, no es de depuracion, abre la direccion correcta sin `?bypass` y esta firmado con la llave nueva. **No probado en un telefono**. Subirlo a Play Console lo hace el dueño.
 - Un telefono con el APK de depuracion instalado debe **desinstalarlo** antes de instalar la app desde Play (la firma es distinta).
 - `server.allowNavigation` entra en este paquete y **nunca se probo en un telefono**: antes de publicar, probar el pago con tarjeta con verificacion del banco (3DS) y que regrese a la app.
+
+## Página «Sin conexión» y navegación en iPhone (2026-12-07)
+- `www/offline.html` (con `www/offline-logo.png`): copia de la página «Sin conexión» del sitio (`templates/offline.html` del repo deliveryos). Capacitor la abre con `server.errorPath` cuando la pantalla del sitio no puede cargar, por ejemplo la primera vez que se abre la app sin internet (después lo cubre el service worker del sitio). Comprueba la señal con `https://deliveryosapp.com/api/version` (modo `no-cors`: la respuesta no se lee) y al volver abre `server.url`; claro u oscuro según el teléfono; si la app vuelve aquí tres veces en 30 s deja de reintentar sola. En Android esa página no tiene los plugins de Capacitor (no los usa). Si cambia la página del sitio, copiar aquí el cambio (guion `preparar_apps.py` de la sesión, no versionado: la página es este archivo).
+- `server.allowNavigation` lleva `deliveryosapp.com`: en iPhone Capacitor abre en Safari toda navegación de la ventana principal cuya dirección no empiece por `server.url` (por ejemplo del login al panel o a `/track/...`); con el dominio en la lista se queda en la app. En Android no cambia nada (ahí decide el dominio).
+- Probado en Chromium (claro, oscuro, sin señal y vuelta con señal). **No probado en un teléfono.**
 
 ## Flujo de trabajo
 Documenta aqui todo cambio nativo. Commits en espanol, primera linea maximo 72 caracteres.

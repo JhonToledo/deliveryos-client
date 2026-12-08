@@ -6,7 +6,9 @@
     "url": "https://deliveryosapp.com/stores",
     "androidScheme": "https",
     "cleartext": false,
+    "errorPath": "offline.html",
     "allowNavigation": [
+      "deliveryosapp.com",
       "*.pagoplux.com",
       "*.cardinalcommerce.com"
     ]
