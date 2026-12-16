@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/aviso_titulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Compat.Notification.Title" />
+
+            <TextView
+                android:id="@+id/aviso_texto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Compat.Notification" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/aviso_persona"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/aviso_persona"
+            android:gravity="center"
+            android:textColor="#1A202C"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/aviso_barra"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="4dp"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter" />
+
+    <LinearLayout
+        android:id="@+id/aviso_fila_codigo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Código de entrega"
+            android:textAppearance="@style/TextAppearance.Compat.Notification" />
+
+        <TextView
+            android:id="@+id/aviso_c1"
+            style="@style/AvisoCasilla" />
+        <TextView
+            android:id="@+id/aviso_c2"
+            style="@style/AvisoCasilla" />
+        <TextView
+            android:id="@+id/aviso_c3"
+            style="@style/AvisoCasilla" />
+        <TextView
+            android:id="@+id/aviso_c4"
+            style="@style/AvisoCasilla" />
+        <TextView
+            android:id="@+id/aviso_c5"
+            style="@style/AvisoCasilla" />
+        <TextView
+            android:id="@+id/aviso_c6"
+            style="@style/AvisoCasilla" />
+    </LinearLayout>
+</LinearLayout>

@@ -92,3 +92,19 @@ Documenta aqui todo cambio nativo. Commits en espanol, primera linea maximo 72 c
 - **Google y Facebook dentro de la app de iPhone**: en Android ya se resolvió abriendo el navegador del teléfono (ver «Google y Facebook dentro de la app»). En iPhone no hay `intent://`: la web lo deja apagado («Entra con tu correo») hasta tener Universal Links (`apple-app-site-association` en el sitio y la capacidad de dominios asociados en la app).
 - **Guía 4.2**: la app es un envoltorio del sitio; pesa a favor que tendrá notificaciones nativas, pero **hoy la app del cliente no tiene push**: `Customer` no tiene `fcm_token` ni existe `POST /api/customer/fcm-token` (ver «Que aporta lo nativo»).
 - **Guía 5.1.1(v)**: hay que poder eliminar la cuenta dentro de la app (el sitio ya la tiene desde el 2026-11-24; falta probarlo en un teléfono).
+
+## Aviso fijo del pedido (2026-12-16, rama `aviso-pedido`, versión 1.4 código 5, SIN publicar ni firmar)
+
+Un solo aviso que se va actualizando mientras el repartidor lleva el pedido (el detalle del servidor: `deliveryos/docs/claude/apps-moviles.md`, «Aviso fijo del pedido»).
+No hay etapa de preparación (decisión del dueño): no añadirla.
+
+- `AvisoMensajes` hereda de `MessagingService` del plugin de push y **lo reemplaza** en el manifiesto (`tools:node="remove"`): `type=aviso_pedido` se dibuja aquí, lo
+  demás sigue al plugin. Si se actualiza el plugin, comprobar que el servicio sigue llamándose igual (en el manifiesto fusionado solo debe quedar `AvisoMensajes`).
+- `AvisoPedido`: canal `pedido_fijo_v1` («Tu pedido en camino»; un canal no se puede cambiar, si hace falta otro id), diseños `aviso_pedido(_chico).xml`, barra dibujada
+  como imagen con `aviso_moto.png`. Se quita con `etapa=quitar`, al cerrar sesión (`AvisoPedido.quitar()` desde la web) o solo a las 3 horas.
+- `AvisoPedidoPlugin`: la web lo busca (`Capacitor.Plugins.AvisoPedido`) para pedir al servidor el aviso fijo. Sin él llegan las notificaciones de siempre.
+- Tocarlo manda a `MainActivity` los mismos extras que una notificación de FCM (`google.message_id`), así que la web abre `/track/<clave>` sin código nuevo.
+- `firebase-messaging` en `app/build.gradle` debe ser la misma versión que usa el plugin (25.0.1).
+- **Probar sin servidor** (solo la versión de pruebas lleva `ProbarAviso`): cada dato va en base64.
+  `adb shell am broadcast -n com.deliveryosapp.client/.ProbarAviso --es order_id <b64> --es etapa <b64 de camino> --es titulo <b64> --es texto <b64> --es avance <b64> --es codigo <b64> --es repartidor <b64>`
+- **Falta**: verlo dibujado en un Android (BlueStacks es Android 7: comprueba que funciona, no el aspecto exacto de un teléfono nuevo), publicar la web, firmar y subir a Play.
