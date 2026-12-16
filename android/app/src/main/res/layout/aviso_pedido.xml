@@ -48,7 +48,7 @@
     <ImageView
         android:id="@+id/aviso_barra"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="58dp"
         android:layout_marginTop="4dp"
         android:contentDescription="@null"
         android:scaleType="fitCenter" />
@@ -88,5 +88,35 @@
         <TextView
             android:id="@+id/aviso_c6"
             style="@style/AvisoCasilla" />
+    </LinearLayout>
+
+    <!-- «ya está cerca»: el código grande y sin etiqueta (el texto de arriba ya lo pide) -->
+    <LinearLayout
+        android:id="@+id/aviso_fila_grande"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/aviso_g1"
+            style="@style/AvisoCasilla.Grande" />
+        <TextView
+            android:id="@+id/aviso_g2"
+            style="@style/AvisoCasilla.Grande" />
+        <TextView
+            android:id="@+id/aviso_g3"
+            style="@style/AvisoCasilla.Grande" />
+        <TextView
+            android:id="@+id/aviso_g4"
+            style="@style/AvisoCasilla.Grande" />
+        <TextView
+            android:id="@+id/aviso_g5"
+            style="@style/AvisoCasilla.Grande" />
+        <TextView
+            android:id="@+id/aviso_g6"
+            style="@style/AvisoCasilla.Grande" />
     </LinearLayout>
 </LinearLayout>

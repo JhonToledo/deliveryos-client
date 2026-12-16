@@ -36,6 +36,7 @@ final class AvisoPedido {
     private static final int NARANJA = 0xFFFF6B00;
     private static final long CADUCA_MS = 3L * 60 * 60 * 1000;     // si el servidor nunca manda el final, el teléfono lo quita solo
     private static final int[] CASILLAS = {R.id.aviso_c1, R.id.aviso_c2, R.id.aviso_c3, R.id.aviso_c4, R.id.aviso_c5, R.id.aviso_c6};
+    private static final int[] GRANDES = {R.id.aviso_g1, R.id.aviso_g2, R.id.aviso_g3, R.id.aviso_g4, R.id.aviso_g5, R.id.aviso_g6};   // «ya está cerca»
 
     private AvisoPedido() {}
 
@@ -96,11 +97,13 @@ final class AvisoPedido {
         boolean conPersona = !repartidor.isEmpty();
         v.setViewVisibility(R.id.aviso_persona, conPersona ? View.VISIBLE : View.GONE);
         if (conPersona) v.setTextViewText(R.id.aviso_persona, repartidor.substring(0, repartidor.offsetByCodePoints(0, 1)).toUpperCase());
-        v.setImageViewBitmap(R.id.aviso_barra, barra(ctx, avance, 44));
+        v.setImageViewBitmap(R.id.aviso_barra, barra(ctx, avance, 58));
         boolean conCodigo = entrega.length() == CASILLAS.length;
-        v.setViewVisibility(R.id.aviso_fila_codigo, conCodigo ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.aviso_fila_codigo, conCodigo && !cerca ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.aviso_fila_grande, conCodigo && cerca ? View.VISIBLE : View.GONE);
         if (conCodigo) {
-            for (int i = 0; i < CASILLAS.length; i++) v.setTextViewText(CASILLAS[i], entrega.substring(i, i + 1));
+            int[] casillas = cerca ? GRANDES : CASILLAS;
+            for (int i = 0; i < casillas.length; i++) v.setTextViewText(casillas[i], entrega.substring(i, i + 1));
         }
         return v;
     }
@@ -125,9 +128,10 @@ final class AvisoPedido {
         cuadro(ctx, c, p, x0, yLinea, punto, 0xFFE4E4E7, R.drawable.ic_aviso_tienda);
         cuadro(ctx, c, p, x1, yLinea, punto, 0xFFE4E4E7, R.drawable.ic_aviso_casa);
         Bitmap moto = BitmapFactory.decodeResource(ctx.getResources(), R.drawable.aviso_moto);
-        float h = Math.min(alto, 34 * dp), w = h * moto.getWidth() / moto.getHeight();
+        float h = Math.min(alto, 50 * dp), w = h * moto.getWidth() / moto.getHeight();
+        float piso = Math.max(h, yLinea + linea / 2);          // en el aviso plegado la barra es baja: la moto baja para verse entera
         float izq = Math.max(punto * 0.6f, Math.min(x - w / 2, ancho - w - punto * 0.6f));
-        c.drawBitmap(moto, null, new RectF(izq, yLinea + linea / 2 - h, izq + w, yLinea + linea / 2), p);
+        c.drawBitmap(moto, null, new RectF(izq, piso - h, izq + w, piso), p);
         return img;
     }
 
