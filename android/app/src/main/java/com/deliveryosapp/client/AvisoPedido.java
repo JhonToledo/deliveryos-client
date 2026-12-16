@@ -86,7 +86,7 @@ final class AvisoPedido {
         v.setTextViewText(R.id.aviso_titulo, titulo);
         v.setViewVisibility(R.id.aviso_codigo, entrega.isEmpty() ? View.GONE : View.VISIBLE);
         v.setTextViewText(R.id.aviso_codigo, entrega);
-        v.setImageViewBitmap(R.id.aviso_barra, barra(ctx, avance, 22));
+        v.setImageViewBitmap(R.id.aviso_barra, barra(ctx, avance, 18, false));
         return v;
     }
 
@@ -97,7 +97,7 @@ final class AvisoPedido {
         boolean conPersona = !repartidor.isEmpty();
         v.setViewVisibility(R.id.aviso_persona, conPersona ? View.VISIBLE : View.GONE);
         if (conPersona) v.setTextViewText(R.id.aviso_persona, repartidor.substring(0, repartidor.offsetByCodePoints(0, 1)).toUpperCase());
-        v.setImageViewBitmap(R.id.aviso_barra, barra(ctx, avance, 58));
+        v.setImageViewBitmap(R.id.aviso_barra, barra(ctx, avance, 58, true));
         boolean conCodigo = entrega.length() == CASILLAS.length;
         v.setViewVisibility(R.id.aviso_fila_codigo, conCodigo && !cerca ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.aviso_fila_grande, conCodigo && cerca ? View.VISIBLE : View.GONE);
@@ -108,11 +108,11 @@ final class AvisoPedido {
         return v;
     }
 
-    /** La barra del recorrido como imagen: el local, el avance en naranja, la casa y la moto donde va. */
-    static Bitmap barra(Context ctx, int avance, int altoDp) {
+    /** La barra del recorrido como imagen: el local, el avance en naranja, la casa y donde va el pedido (la mascota, o un marcador en el aviso plegado). */
+    static Bitmap barra(Context ctx, int avance, int altoDp, boolean conMoto) {
         DisplayMetrics m = ctx.getResources().getDisplayMetrics();
         float dp = Math.min(m.density, 2.5f);          // con más densidad la imagen pesa demasiado para un aviso
-        int ancho = Math.round(Math.max(200, Math.min(m.widthPixels / m.density - 76, 340)) * dp);
+        int ancho = Math.round(Math.max(200, Math.min(m.widthPixels / m.density - (conMoto ? 76 : 118), 340)) * dp);
         int alto = Math.round(altoDp * dp);
         Bitmap img = Bitmap.createBitmap(ancho, alto, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(img);
@@ -127,11 +127,17 @@ final class AvisoPedido {
         c.drawRoundRect(new RectF(x0, yLinea - linea / 2, x, yLinea + linea / 2), linea / 2, linea / 2, p);
         cuadro(ctx, c, p, x0, yLinea, punto, 0xFFE4E4E7, R.drawable.ic_aviso_tienda);
         cuadro(ctx, c, p, x1, yLinea, punto, 0xFFE4E4E7, R.drawable.ic_aviso_casa);
+        if (!conMoto) {                 // plegado: la mascota va aparte, a la izquierda; aquí solo se marca por dónde va
+            float lado = 11 * dp;
+            float cx = Math.max(x0 + punto, Math.min(x, x1 - punto));
+            p.setColor(NARANJA);
+            c.drawRoundRect(new RectF(cx - lado / 2, yLinea - lado / 2, cx + lado / 2, yLinea + lado / 2), 3 * dp, 3 * dp, p);
+            return img;
+        }
         Bitmap moto = BitmapFactory.decodeResource(ctx.getResources(), R.drawable.aviso_moto);
         float h = Math.min(alto, 50 * dp), w = h * moto.getWidth() / moto.getHeight();
-        float piso = Math.max(h, yLinea + linea / 2);          // en el aviso plegado la barra es baja: la moto baja para verse entera
         float izq = Math.max(punto * 0.6f, Math.min(x - w / 2, ancho - w - punto * 0.6f));
-        c.drawBitmap(moto, null, new RectF(izq, piso - h, izq + w, piso), p);
+        c.drawBitmap(moto, null, new RectF(izq, yLinea + linea / 2 - h, izq + w, yLinea + linea / 2), p);
         return img;
     }
 

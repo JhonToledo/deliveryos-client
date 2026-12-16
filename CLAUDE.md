@@ -101,11 +101,12 @@ No hay etapa de preparación (decisión del dueño): no añadirla.
 - `AvisoMensajes` hereda de `MessagingService` del plugin de push y **lo reemplaza** en el manifiesto (`tools:node="remove"`): `type=aviso_pedido` se dibuja aquí, lo
   demás sigue al plugin. Si se actualiza el plugin, comprobar que el servicio sigue llamándose igual (en el manifiesto fusionado solo debe quedar `AvisoMensajes`).
 - `AvisoPedido`: canal `pedido_fijo_v1` («Tu pedido en camino»; un canal no se puede cambiar, si hace falta otro id), diseños `aviso_pedido(_chico).xml`, barra dibujada
-  como imagen con `aviso_moto.png` (la mascota «Piña Rider» del dueño, 260 px de alto, con borde claro; 50 dp en el aviso abierto y 22 en el plegado; lleva marcas
+  como imagen con `aviso_moto.png` (la mascota «Piña Rider» del dueño, 260 px de alto, con borde claro; 50 dp sobre la barra en el aviso abierto y 36 a la izquierda en el plegado, donde solo caben unos 38 dp y la barra lleva un marcador; lleva marcas
   Suzuki y Nike que a ese tamaño no se ven: no usarla en grande en Play sin quitarlas). Cerca, el código usa las casillas grandes (`aviso_g1..g6`). Se quita con `etapa=quitar`, al cerrar sesión (`AvisoPedido.quitar()` desde la web) o solo a las 3 horas.
 - `AvisoPedidoPlugin`: la web lo busca (`Capacitor.Plugins.AvisoPedido`) para pedir al servidor el aviso fijo. Sin él llegan las notificaciones de siempre.
 - Tocarlo manda a `MainActivity` los mismos extras que una notificación de FCM (`google.message_id`), así que la web abre `/track/<clave>` sin código nuevo.
 - `firebase-messaging` en `app/build.gradle` debe ser la misma versión que usa el plugin (25.0.1).
 - **Probar sin servidor** (solo la versión de pruebas lleva `ProbarAviso`): cada dato va en base64.
   `adb shell am broadcast -n com.deliveryosapp.client/.ProbarAviso --es order_id <b64> --es etapa <b64 de camino> --es titulo <b64> --es texto <b64> --es avance <b64> --es codigo <b64> --es repartidor <b64>`
-- **Falta**: verlo dibujado en un Android (BlueStacks es Android 7: comprueba que funciona, no el aspecto exacto de un teléfono nuevo), publicar la web, firmar y subir a Play.
+- Visto en BlueStacks (Android 7) el 2026-12-16. **Falta**: un teléfono real (el aspecto en Android 12+ y en oscuro), publicar la web, firmar y subir a Play.
+  En PowerShell 5.1 el guion que manda los textos de prueba debe guardarse en UTF-8 **con BOM** (sin él las tildes salen rotas).
