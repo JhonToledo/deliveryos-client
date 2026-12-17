@@ -93,7 +93,7 @@ Documenta aqui todo cambio nativo. Commits en espanol, primera linea maximo 72 c
 - **Guía 4.2**: la app es un envoltorio del sitio; pesa a favor que tendrá notificaciones nativas, pero **hoy la app del cliente no tiene push**: `Customer` no tiene `fcm_token` ni existe `POST /api/customer/fcm-token` (ver «Que aporta lo nativo»).
 - **Guía 5.1.1(v)**: hay que poder eliminar la cuenta dentro de la app (el sitio ya la tiene desde el 2026-11-24; falta probarlo en un teléfono).
 
-## Aviso fijo del pedido (2026-12-16, rama `aviso-pedido`, versión 1.4 código 5; paquete compilado SIN FIRMAR, falta `firmar.ps1` y Play)
+## Aviso fijo del pedido (2026-12-16, unida a `master` ese día con avance directo; la rama `aviso-pedido` puede borrarse; versión 1.4 código 5, paquete firmado el 2026-12-16 21:52, falta subirlo a Play)
 
 Un solo aviso que se va actualizando mientras el repartidor lleva el pedido (el detalle del servidor: `deliveryos/docs/claude/apps-moviles.md`, «Aviso fijo del pedido»).
 No hay etapa de preparación (decisión del dueño): no añadirla.
