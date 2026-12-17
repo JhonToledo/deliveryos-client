@@ -93,7 +93,7 @@ Documenta aqui todo cambio nativo. Commits en espanol, primera linea maximo 72 c
 - **Guía 4.2**: la app es un envoltorio del sitio; pesa a favor que tendrá notificaciones nativas, pero **hoy la app del cliente no tiene push**: `Customer` no tiene `fcm_token` ni existe `POST /api/customer/fcm-token` (ver «Que aporta lo nativo»).
 - **Guía 5.1.1(v)**: hay que poder eliminar la cuenta dentro de la app (el sitio ya la tiene desde el 2026-11-24; falta probarlo en un teléfono).
 
-## Aviso fijo del pedido (2026-12-16, rama `aviso-pedido`, versión 1.4 código 5, SIN publicar ni firmar)
+## Aviso fijo del pedido (2026-12-16, rama `aviso-pedido`, versión 1.4 código 5; paquete compilado SIN FIRMAR, falta `firmar.ps1` y Play)
 
 Un solo aviso que se va actualizando mientras el repartidor lleva el pedido (el detalle del servidor: `deliveryos/docs/claude/apps-moviles.md`, «Aviso fijo del pedido»).
 No hay etapa de preparación (decisión del dueño): no añadirla.
@@ -109,7 +109,8 @@ No hay etapa de preparación (decisión del dueño): no añadirla.
 - **Probar sin servidor** (solo la versión de pruebas lleva `ProbarAviso`): cada dato va en base64.
   `adb shell am broadcast -n com.deliveryosapp.client/.ProbarAviso --es order_id <b64> --es etapa <b64 de camino> --es titulo <b64> --es texto <b64> --es avance <b64> --es codigo <b64> --es repartidor <b64>`
 - El aviso abierto lleva la **foto del repartidor** (campo `foto` de la push; solo se baja de `https://deliveryosapp.com/`, 300 KB como máximo; se guarda en la caché y se borra al quitar el aviso). Sin foto, no hay cuadro (ya no la inicial).
-- Visto el 2026-12-16 en BlueStacks (Android 7) y en un Galaxy S23 Ultra (Android 16, oscuro) con datos de ejemplo, todavía con la inicial en vez de la foto. **Falta**: un pedido real (publicar la web, firmar y subir a Play).
+- Visto el 2026-12-16 en BlueStacks (Android 7) y en un Galaxy S23 Ultra (Android 16, oscuro) con datos de ejemplo, todavía con la inicial en vez de la foto. **Falta**: un pedido real (la web ya está publicada desde el 2026-12-16, `f0ca8f9`; falta firmar y subir a Play).
+- **Paquete 1.4 (código 5) compilado el 2026-12-16 21:48** (`clean bundleRelease`, sin firmar, 5,9 MB) y revisado por dentro: paquete `com.deliveryosapp.client`, `versionCode 5`/`1.4`, sin `debuggable`, **sin `ProbarAviso`** (solo existe en depuración), abre `https://deliveryosapp.com/stores` sin `?bypass`, `allowNavigation` con PagoPlux y Cardinal, y en el manifiesto fusionado quedan `AvisoMensajes` (prioridad 0) y el servicio base de Firebase (-500), sin el `MessagingService` del plugin. Reemplaza a la 1.3 (código 4, firmada el 12-13 y nunca subida): subir la 1.4, no la 1.3. **El camino push real (FCM a `AvisoMensajes`) no se ha probado en un teléfono**: `ProbarAviso` llama directo a `AvisoPedido`.
   En PowerShell 5.1 el guion que manda los textos de prueba debe guardarse en UTF-8 **con BOM** (sin él las tildes salen rotas).
 
 - **Probar en un teléfono real sin tocar la app instalada**: `gradlew assembleDebug -PcopiaPrueba` compila `com.deliveryosapp.client.prueba` (sin push). Instalar con
