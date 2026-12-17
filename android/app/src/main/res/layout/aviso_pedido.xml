@@ -33,16 +33,14 @@
                 android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
 
-        <TextView
+        <ImageView
             android:id="@+id/aviso_persona"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginStart="10dp"
-            android:background="@drawable/aviso_persona"
-            android:gravity="center"
-            android:textColor="#1A202C"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            android:contentDescription="Foto del repartidor"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
     </LinearLayout>
 
     <ImageView

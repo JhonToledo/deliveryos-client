@@ -10,6 +10,8 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
@@ -22,6 +24,12 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.Map;
 
 /**
@@ -35,6 +43,9 @@ final class AvisoPedido {
     private static final String ETIQUETA = "pedido";
     private static final int NARANJA = 0xFFFF6B00;
     private static final long CADUCA_MS = 3L * 60 * 60 * 1000;     // si el servidor nunca manda el final, el teléfono lo quita solo
+    private static final String SITIO = "https://deliveryosapp.com/";   // la foto del repartidor solo se baja de nuestro servidor
+    private static final String FOTO = "aviso_foto_";              // copia en la caché mientras dura el aviso
+    private static final int FOTO_MAX = 300 * 1024;
     private static final int[] CASILLAS = {R.id.aviso_c1, R.id.aviso_c2, R.id.aviso_c3, R.id.aviso_c4, R.id.aviso_c5, R.id.aviso_c6};
     private static final int[] GRANDES = {R.id.aviso_g1, R.id.aviso_g2, R.id.aviso_g3, R.id.aviso_g4, R.id.aviso_g5, R.id.aviso_g6};   // «ya está cerca»
 
@@ -48,6 +59,7 @@ final class AvisoPedido {
         String etapa = dato(d, "etapa");
         if (etapa.equals("quitar")) {
             avisos.cancel(ETIQUETA, id);
+            borrarFotos(ctx, FOTO + id + "_");
             return;
         }
         String titulo = dato(d, "titulo");
@@ -61,7 +73,7 @@ final class AvisoPedido {
                 .setSmallIcon(R.drawable.ic_aviso_barra).setColor(NARANJA).setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
                 .setCustomContentView(chico(ctx, titulo, entrega, avance))
-                .setCustomBigContentView(grande(ctx, titulo, texto, entrega, dato(d, "repartidor"), avance, cerca))
+                .setCustomBigContentView(grande(ctx, titulo, texto, entrega, foto(ctx, id, dato(d, "foto")), avance, cerca))
                 .setOngoing(true).setOnlyAlertOnce(!"1".equals(dato(d, "sonar"))).setShowWhen(false).setTimeoutAfter(CADUCA_MS)
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)          // el código se ve también con la pantalla bloqueada (decisión del dueño)
@@ -79,6 +91,62 @@ final class AvisoPedido {
         for (StatusBarNotification s : nm.getActiveNotifications()) {
             if (ETIQUETA.equals(s.getTag())) nm.cancel(s.getTag(), s.getId());
         }
+        borrarFotos(ctx, FOTO);
+    }
+
+    /** La foto pequeña del repartidor con esquinas redondeadas, o null (no tiene, o no hubo señal: el aviso sale igual, sin ella). */
+    private static Bitmap foto(Context ctx, int id, String url) {
+        if (!url.startsWith(SITIO)) return null;
+        File copia = new File(ctx.getCacheDir(), FOTO + id + "_" + Integer.toHexString(url.hashCode()));
+        if (!copia.exists() && !bajar(url, copia)) return null;
+        Bitmap b = BitmapFactory.decodeFile(copia.getPath());
+        if (b == null) {
+            copia.delete();
+            return null;
+        }
+        int lado = Math.min(b.getWidth(), b.getHeight());
+        Bitmap img = Bitmap.createBitmap(lado, lado, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(img);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        c.drawRoundRect(new RectF(0, 0, lado, lado), lado * 0.27f, lado * 0.27f, p);
+        p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_IN));
+        c.drawBitmap(b, (lado - b.getWidth()) / 2f, (lado - b.getHeight()) / 2f, p);
+        return img;
+    }
+
+    private static boolean bajar(String url, File destino) {
+        File parcial = new File(destino.getPath() + ".parcial");
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(3000);
+            c.setReadTimeout(3000);
+            c.setInstanceFollowRedirects(false);
+            if (c.getResponseCode() != 200) return false;
+            try (InputStream entra = c.getInputStream(); OutputStream sale = new FileOutputStream(parcial)) {
+                byte[] trozo = new byte[8192];
+                int n, total = 0;
+                while ((n = entra.read(trozo)) > 0) {
+                    total += n;
+                    if (total > FOTO_MAX) return false;
+                    sale.write(trozo, 0, n);
+                }
+            }
+            return parcial.renameTo(destino);
+        } catch (Exception e) {
+            return false;
+        } finally {
+            parcial.delete();
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private static void borrarFotos(Context ctx, String comienzo) {
+        File[] archivos = ctx.getCacheDir().listFiles();
+        if (archivos == null) return;
+        for (File f : archivos) {
+            if (f.getName().startsWith(comienzo)) f.delete();
+        }
     }
 
     private static RemoteViews chico(Context ctx, String titulo, String entrega, int avance) {
@@ -90,13 +158,12 @@ final class AvisoPedido {
         return v;
     }
 
-    private static RemoteViews grande(Context ctx, String titulo, String texto, String entrega, String repartidor, int avance, boolean cerca) {
+    private static RemoteViews grande(Context ctx, String titulo, String texto, String entrega, Bitmap cara, int avance, boolean cerca) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.aviso_pedido);
         v.setTextViewText(R.id.aviso_titulo, titulo);
         v.setTextViewText(R.id.aviso_texto, texto);
-        boolean conPersona = !repartidor.isEmpty();
-        v.setViewVisibility(R.id.aviso_persona, conPersona ? View.VISIBLE : View.GONE);
-        if (conPersona) v.setTextViewText(R.id.aviso_persona, repartidor.substring(0, repartidor.offsetByCodePoints(0, 1)).toUpperCase());
+        v.setViewVisibility(R.id.aviso_persona, cara != null ? View.VISIBLE : View.GONE);
+        if (cara != null) v.setImageViewBitmap(R.id.aviso_persona, cara);
         v.setImageViewBitmap(R.id.aviso_barra, barra(ctx, avance, 58, true));
         boolean conCodigo = entrega.length() == CASILLAS.length;
         v.setViewVisibility(R.id.aviso_fila_codigo, conCodigo && !cerca ? View.VISIBLE : View.GONE);

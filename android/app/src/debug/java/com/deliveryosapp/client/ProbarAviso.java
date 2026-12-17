@@ -20,6 +20,13 @@ public class ProbarAviso extends BroadcastReceiver {
             String v = intent.getStringExtra(clave);
             if (v != null) datos.put(clave, new String(Base64.decode(v, Base64.DEFAULT), StandardCharsets.UTF_8));
         }
-        AvisoPedido.mostrar(context, datos);
+        PendingResult pendiente = goAsync();            // puede bajar la foto: no en el hilo principal
+        new Thread(() -> {
+            try {
+                AvisoPedido.mostrar(context.getApplicationContext(), datos);
+            } finally {
+                pendiente.finish();
+            }
+        }).start();
     }
 }
