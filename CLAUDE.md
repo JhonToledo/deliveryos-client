@@ -110,3 +110,6 @@ No hay etapa de preparación (decisión del dueño): no añadirla.
   `adb shell am broadcast -n com.deliveryosapp.client/.ProbarAviso --es order_id <b64> --es etapa <b64 de camino> --es titulo <b64> --es texto <b64> --es avance <b64> --es codigo <b64> --es repartidor <b64>`
 - Visto en BlueStacks (Android 7) el 2026-12-16. **Falta**: un teléfono real (el aspecto en Android 12+ y en oscuro), publicar la web, firmar y subir a Play.
   En PowerShell 5.1 el guion que manda los textos de prueba debe guardarse en UTF-8 **con BOM** (sin él las tildes salen rotas).
+
+- **Probar en un teléfono real sin tocar la app instalada**: `gradlew assembleDebug -PcopiaPrueba` compila `com.deliveryosapp.client.prueba` (sin push). Instalar con
+  `adb install --user 0`, dar `POST_NOTIFICATIONS` con `pm grant`, mandar los avisos a `com.deliveryosapp.client.prueba/com.deliveryosapp.client.ProbarAviso` y desinstalarla al terminar.

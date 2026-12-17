@@ -9,6 +9,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 5
         versionName "1.4"
+        // Copia de prueba que se instala al lado de la app real y no recibe push (assembleDebug -PcopiaPrueba): ver CLAUDE.md
+        if (project.hasProperty('copiaPrueba')) applicationIdSuffix ".prueba"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -48,7 +50,7 @@ apply from: 'capacitor.build.gradle'
 
 try {
     def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
+    if (servicesJSON.text && !project.hasProperty('copiaPrueba')) {   // google-services solo conoce el paquete real
         apply plugin: 'com.google.gms.google-services'
     }
 } catch(Exception e) {
